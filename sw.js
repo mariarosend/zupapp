@@ -1,8 +1,4 @@
-/* ==================================================
-   ZUP — Service Worker (App Shell 100% Offline)
-   ================================================== */
-
-const CACHE_NAME = "zup-v1.0.1";
+const CACHE_NAME = "zup-v1.0.2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -20,11 +16,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(CORE_ASSETS);
-      await Promise.all(
-        OPTIONAL_ASSETS.map((url) =>
-          cache.add(url).catch(() => {})
-        )
-      );
+      await Promise.all(OPTIONAL_ASSETS.map((url) => cache.add(url).catch(() => {})));
     }).then(() => self.skipWaiting())
   );
 });
@@ -32,11 +24,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((oldKey) => caches.delete(oldKey))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((oldKey) => caches.delete(oldKey)))
     ).then(() => self.clients.claim())
   );
 });
@@ -47,17 +35,14 @@ self.addEventListener("fetch", (event) => {
   if (reqUrl.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match("./index.html"));
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
   );
 });
