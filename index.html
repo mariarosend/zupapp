@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E0E10" />
+  <title>ZUP</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== TELA BASE: HOME ==================== -->
+    <main id="tela-home" class="tela-home">
+      <header class="home-cabecalho">
+        <div class="saudacao">
+          <span class="saudacao-ola">Olá</span>
+          <span class="saudacao-nome">Patricia</span>
+        </div>
+        <button id="btn-abrir-menu" class="btn-icone" type="button" aria-label="Abrir menu">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="14" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <section class="card-saldo" aria-label="Saldo geral acumulado">
+        <div class="card-saldo-esq">
+          <span class="card-saldo-label">Saldo geral</span>
+          <span class="card-saldo-ajuda">Acumulado das 3 sócias</span>
+        </div>
+        <strong id="saldo-geral-valor" class="card-saldo-valor">R$ 0,00</strong>
+      </section>
+
+      <section class="secao-historico">
+        <div class="historico-cabecalho">
+          <h2 class="secao-titulo">Histórico</h2>
+          <button id="btn-atualizar-historico" class="btn-icone" type="button" aria-label="Atualizar histórico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-15.36-6.36L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 15.36 6.36L21 16"></path>
+              <path d="M21 21v-5h-5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div id="historico-vazio" class="historico-vazio">
+          <p class="vazio-titulo">Nenhum registro</p>
+          <button id="btn-home-adicionar" class="btn-primario btn-primario--compacto" type="button">
+            Adicionar registro
+          </button>
+        </div>
+
+        <div id="lista-historico" class="lista-historico oculto"></div>
+      </section>
+    </main>
+
+    <!-- Botão flutuante principal (+) -->
+    <button id="btn-fab-mais" class="btn-fab" type="button" aria-label="Abrir ações rápidas">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span id="fab-badge" class="fab-badge oculto" aria-hidden="true"></span>
+    </button>
+
+    <!-- ==================== OVERLAY 0: MENU RÁPIDO ==================== -->
+    <div id="menu-rapido" class="menu-rapido oculto" role="dialog" aria-modal="true" aria-label="Menu rápido">
+      <div class="menu-rapido-acoes">
+        <button id="btn-atalho-relatorio" class="menu-rapido-item" type="button">
+          <span class="menu-rapido-label">Relatório do Dia</span>
+          <span class="menu-rapido-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="3" width="14" height="18" rx="2"></rect>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="9" y1="12" x2="15" y2="12"></line>
+              <line x1="9" y1="16" x2="13" y2="16"></line>
+            </svg>
+            <span id="badge-relatorio" class="contador-badge oculto">0</span>
+          </span>
+        </button>
+
+        <button id="btn-atalho-registro" class="menu-rapido-item" type="button">
+          <span class="menu-rapido-label">Registro Rápido</span>
+          <span class="menu-rapido-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <button id="btn-fechar-menu-rapido" class="menu-rapido-btn btn-fab--fechar" type="button" aria-label="Fechar menu rápido">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ==================== OVERLAY 1A: REGISTRO / CORRIGIR · ETAPA 1 ==================== -->
+    <section id="overlay-registro-etapa-1" class="overlay-tela overlay-tela--topo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-etapa-1">
+      <header class="overlay-cabecalho">
+        <div class="overlay-cabecalho-esq">
+          <div class="overlay-cabecalho-titulos">
+            <h1 id="titulo-etapa-1" class="overlay-titulo">Registro Rápido</h1>
+            <span id="subtitulo-etapa-1" class="overlay-etapa oculto">1 de 2 Produto</span>
+          </div>
+        </div>
+        <button id="btn-fechar-etapa-1" class="btn-icone" type="button" aria-label="Fechar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="overlay-conteudo">
+        <div class="campo-grupo">
+          <label class="campo-label" for="select-produto">Produto</label>
+          <div class="select-wrapper">
+            <select id="select-produto" class="campo-controle">
+              <option value="">Selecione o produto</option>
+              <option value="Colar">Colar</option>
+              <option value="Pulseira">Pulseira</option>
+              <option value="Brinco">Brinco</option>
+              <option value="Bolsa">Bolsa</option>
+              <option value="Bandana">Bandana</option>
+              <option value="Roupa">Roupa</option>
+              <option value="Ecobag">Ecobag</option>
+              <option value="Bottom">Bottom</option>
+              <option value="Outro...">Outro...</option>
+            </select>
+            <svg class="icone-seta-baixo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div id="grupo-outro-produto" class="campo-grupo oculto">
+          <label class="campo-label" for="input-outro-produto">Nome do produto</label>
+          <input id="input-outro-produto" class="campo-controle" type="text" placeholder="Digite o nome" autocomplete="off" />
+          <span class="campo-ajuda">Se não estiver na lista, digite o nome.</span>
+        </div>
+
+        <div class="campo-grupo">
+          <span class="campo-label">Quantidade</span>
+          <div class="seletor-quantidade">
+            <button id="btn-qtd-menos" class="qtd-btn" type="button" aria-label="Diminuir quantidade">−</button>
+            <span id="valor-quantidade" class="qtd-valor">1</span>
+            <button id="btn-qtd-mais" class="qtd-btn" type="button" aria-label="Aumentar quantidade">+</button>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <label id="label-valor-total" class="campo-label" for="input-valor-total">Total da venda</label>
+          <div class="input-moeda-wrapper">
+            <span class="input-moeda-prefixo">R$</span>
+            <input id="input-valor-total" class="campo-controle input-moeda" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" />
+          </div>
+          <span class="campo-ajuda">O total não é multiplicado pela quantidade.</span>
+        </div>
+      </div>
+
+      <footer class="overlay-rodape">
+        <button id="btn-avancar" class="btn-primario" type="button" disabled>Avançar</button>
+      </footer>
+    </section>
+
+    <!-- ==================== OVERLAY 1B: REGISTRO / CORRIGIR · ETAPA 2 ==================== -->
+    <section id="overlay-registro-etapa-2" class="overlay-tela overlay-tela--topo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-etapa-2">
+      <header class="overlay-cabecalho">
+        <div class="overlay-cabecalho-esq">
+          <button id="btn-voltar-etapa-1" class="btn-icone" type="button" aria-label="Voltar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <div class="overlay-cabecalho-titulos">
+            <h1 id="titulo-etapa-2" class="overlay-titulo">Registro Rápido</h1>
+            <span id="subtitulo-etapa-2" class="overlay-etapa oculto">2 de 2 Pagamento</span>
+          </div>
+        </div>
+        <button id="btn-fechar-etapa-2" class="btn-icone" type="button" aria-label="Fechar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="overlay-conteudo">
+        <div id="resumo-etapa-2" class="faixa-resumo">0x Produto · R$ 0,00</div>
+
+        <div class="campo-grupo">
+          <span class="campo-label">Dona</span>
+          <div class="grupo-opcoes-lista" role="radiogroup" aria-label="Dona do produto">
+            <button class="opcao-btn" type="button" data-dona="Alicia">
+              <span>Alicia</span>
+              <span class="opcao-indicador" aria-hidden="true"></span>
+            </button>
+            <button class="opcao-btn" type="button" data-dona="Patricia">
+              <span>Patricia</span>
+              <span class="opcao-indicador" aria-hidden="true"></span>
+            </button>
+            <button class="opcao-btn" type="button" data-dona="Alcione">
+              <span>Alcione</span>
+              <span class="opcao-indicador" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <span class="campo-label">Pagamento</span>
+          <div class="grupo-opcoes-grade" role="radiogroup" aria-label="Forma de pagamento">
+            <button class="opcao-btn" type="button" data-pagamento="Dinheiro">Dinheiro</button>
+            <button class="opcao-btn" type="button" data-pagamento="Pix">Pix</button>
+            <button class="opcao-btn" type="button" data-pagamento="Débito">Débito</button>
+            <button class="opcao-btn" type="button" data-pagamento="Crédito">Crédito</button>
+          </div>
+          <span id="aviso-taxa-cartao" class="aviso-taxa oculto">Taxa: - R$ 1,00</span>
+          <span id="aviso-horario-edicao" class="campo-ajuda oculto">O horário da venda não muda.</span>
+        </div>
+      </div>
+
+      <footer class="overlay-rodape">
+        <button id="btn-registrar" class="btn-primario" type="button" disabled>Registrar</button>
+      </footer>
+    </section>
+
+    <!-- ==================== OVERLAY 2: RESUMO DO REGISTRO (A & B) ==================== -->
+    <section id="overlay-resumo-registro" class="overlay-tela overlay-tela--topo oculto" role="dialog" aria-modal="true" aria-labelledby="resumo-titulo-topo">
+      <header id="resumo-cabecalho-detalhe" class="overlay-cabecalho oculto">
+        <div class="overlay-cabecalho-esq">
+          <button id="btn-voltar-resumo" class="btn-icone" type="button" aria-label="Voltar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <h1 id="resumo-titulo-topo" class="overlay-titulo">Resumo do Registro</h1>
+        </div>
+        <span id="resumo-hora-topo" class="overlay-hora-topo">--:--</span>
+      </header>
+
+      <div class="overlay-conteudo">
+        <div id="resumo-topo-confirmacao" class="resumo-topo-confirmacao oculto">
+          <span class="circulo-check" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+          <h1 class="confirmacao-titulo">Registro enviado</h1>
+        </div>
+
+        <div class="resumo-comanda">
+          <div class="comanda-linha">
+            <span class="comanda-label">Produto</span>
+            <span id="resumo-produto" class="comanda-valor">—</span>
+          </div>
+          <div class="comanda-linha">
+            <span class="comanda-label">Quantidade</span>
+            <span id="resumo-quantidade" class="comanda-valor">—</span>
+          </div>
+          <div class="comanda-linha">
+            <span class="comanda-label">Valor pago</span>
+            <span id="resumo-valor" class="comanda-valor comanda-valor--destaque">R$ 0,00</span>
+          </div>
+          <div class="comanda-linha">
+            <span class="comanda-label">Dona</span>
+            <span id="resumo-dona" class="comanda-valor">—</span>
+          </div>
+          <div class="comanda-linha">
+            <span class="comanda-label">Pagamento</span>
+            <span id="resumo-pagamento" class="comanda-valor">—</span>
+          </div>
+          <div id="linha-resumo-taxa" class="comanda-linha oculto">
+            <span class="comanda-label">Taxa do cartão</span>
+            <span id="resumo-taxa" class="comanda-valor">- R$ 0,00</span>
+          </div>
+          <div id="linha-resumo-horario" class="comanda-linha">
+            <span class="comanda-label">Horário</span>
+            <span id="resumo-horario" class="comanda-valor">--:--</span>
+          </div>
+        </div>
+
+        <div id="resumo-temporizador" class="temporizador-bloco oculto">
+          <span id="temporizador-texto" class="temporizador-texto">Fecha em 10 segundos</span>
+          <div class="barra-temporizador">
+            <div id="barra-temporizador-fill" class="barra-temporizador-preenchimento"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer id="resumo-rodape-confirmacao" class="overlay-rodape oculto">
+        <button id="btn-fechar-confirmacao" class="btn-primario" type="button">Fechar</button>
+      </footer>
+
+      <footer id="resumo-rodape-detalhe" class="overlay-rodape oculto">
+        <button id="btn-corrigir-registro" class="btn-primario" type="button">Corrigir</button>
+        <button id="btn-excluir-registro" class="btn-secundario" type="button">Excluir</button>
+      </footer>
+    </section>
+
+    <!-- ==================== OVERLAY 3: RELATÓRIO DO DIA ==================== -->
+    <section id="overlay-relatorio-dia" class="overlay-tela oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-relatorio-dia">
+      <header class="overlay-cabecalho">
+        <div class="overlay-cabecalho-esq">
+          <div class="overlay-cabecalho-titulos">
+            <h1 id="titulo-relatorio-dia" class="overlay-titulo">Relatório do Dia</h1>
+            <span id="relatorio-data-status" class="overlay-etapa">--/--/---- · Sessão em aberto</span>
+          </div>
+        </div>
+        <button id="btn-fechar-relatorio" class="btn-icone" type="button" aria-label="Fechar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="overlay-conteudo">
+        <div id="banner-dia-anterior" class="banner-dia-anterior oculto">
+          Dia anterior em aberto — finalize este relatório antes de iniciar o novo dia.
+        </div>
+
+        <div id="relatorio-vazio" class="relatorio-vazio">
+          <p class="vazio-titulo">Nenhum registro hoje</p>
+          <button id="btn-relatorio-adicionar" class="btn-primario btn-primario--compacto" type="button">
+            Adicionar registro
+          </button>
+        </div>
+
+        <div id="lista-registros" class="lista-registros oculto"></div>
+      </div>
+
+      <footer class="overlay-rodape">
+        <div class="resumo-rodape-grade">
+          <div class="resumo-rodape-item">
+            <span class="resumo-rodape-label">Pedidos</span>
+            <strong id="relatorio-qtd-pedidos" class="resumo-rodape-valor">0</strong>
+          </div>
+          <div class="resumo-rodape-item">
+            <span class="resumo-rodape-label">Total bruto</span>
+            <strong id="relatorio-total-bruto" class="resumo-rodape-valor">R$ 0,00</strong>
+          </div>
+          <div class="resumo-rodape-item">
+            <span class="resumo-rodape-label">Taxas</span>
+            <strong id="relatorio-total-taxas" class="resumo-rodape-valor">R$ 0,00</strong>
+          </div>
+        </div>
+        <button id="btn-abrir-finalizar-dia" class="btn-primario" type="button" disabled>Finalizar dia</button>
+      </footer>
+    </section>
+
+    <!-- ==================== OVERLAY 5: RECIBO DO DIA / PDF ==================== -->
+    <section id="overlay-recibo-dia" class="overlay-tela oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-recibo-dia">
+      <header class="overlay-cabecalho">
+        <div class="overlay-cabecalho-esq">
+          <div class="overlay-cabecalho-titulos">
+            <h1 id="titulo-recibo-dia" class="overlay-titulo">Fechamento do Dia</h1>
+            <span id="recibo-data-sub" class="overlay-etapa">--/--/----</span>
+          </div>
+        </div>
+        <button id="btn-fechar-recibo" class="btn-icone" type="button" aria-label="Fechar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="overlay-conteudo">
+        <span class="selo-somente-leitura">Somente leitura</span>
+
+        <div class="folha-recibo">
+          <div class="recibo-secao">
+            <div class="tabela-scroll">
+              <table class="tabela-vendas">
+                <thead>
+                  <tr>
+                    <th>Pessoa</th>
+                    <th>Produto vendido</th>
+                    <th class="col-centro">Qtd</th>
+                    <th class="col-direita">Valor total</th>
+                    <th>Pagamento</th>
+                  </tr>
+                </thead>
+                <tbody id="recibo-tabela-corpo"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="recibo-secao">
+            <h2 class="recibo-secao-titulo">Resumo do Dia</h2>
+            <div class="bloco-recibo-lista">
+              <div class="recibo-linha">
+                <span class="recibo-linha-label">Total ganho no dia</span>
+                <span id="recibo-total-bruto" class="recibo-linha-valor">R$ 0,00</span>
+              </div>
+              <div class="recibo-linha">
+                <span class="recibo-linha-label">Total gasto com transporte</span>
+                <span id="recibo-transporte" class="recibo-linha-valor">R$ 0,00</span>
+              </div>
+              <div class="recibo-linha">
+                <span class="recibo-linha-label">Total de desconto da maquininha</span>
+                <span id="recibo-taxas" class="recibo-linha-valor">R$ 0,00</span>
+              </div>
+              <div class="recibo-linha recibo-linha--total">
+                <span class="recibo-linha-label">Valor total líquido</span>
+                <span id="recibo-liquido" class="recibo-linha-valor">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="recibo-secao">
+            <h2 class="recibo-secao-titulo">Valor que cada uma vai receber</h2>
+            <div id="recibo-rateio-lista" class="bloco-recibo-lista"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="overlay-rodape">
+        <button id="btn-compartilhar-whatsapp" class="btn-primario" type="button">Compartilhar no WhatsApp</button>
+        <div class="btn-dupla">
+          <button id="btn-baixar-pdf" class="btn-secundario" type="button">Baixar PDF</button>
+          <button id="btn-imprimir-pdf" class="btn-secundario" type="button">Imprimir</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== OVERLAY 6: MENU ==================== -->
+    <section id="overlay-menu" class="overlay-tela oculto" role="dialog" aria-modal="true" aria-label="Menu">
+      <header class="overlay-cabecalho">
+        <div class="overlay-cabecalho-esq">
+          <button id="btn-fechar-menu" class="btn-icone" type="button" aria-label="Voltar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <h1 class="overlay-titulo">Menu</h1>
+        </div>
+      </header>
+
+      <div class="overlay-conteudo">
+        <nav class="menu-lista" aria-label="Opções do menu">
+          <button id="menu-item-taxas" class="menu-item" type="button">
+            <span class="menu-item-texto">
+              <span class="titulo">Taxas da maquininha</span>
+              <span id="menu-resumo-taxas" class="subtitulo">Débito e crédito</span>
+            </span>
+            <svg class="icone-seta-direita" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="divisor"></div>
+
+          <button id="menu-item-instalar" class="menu-item" type="button">
+            <span class="menu-item-texto">
+              <span class="titulo">Adicionar à tela inicial</span>
+              <span class="subtitulo">Disponível no Android</span>
+            </span>
+            <svg class="icone-seta-direita" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <div id="divisor-instalar" class="divisor"></div>
+
+          <button id="menu-item-backup" class="menu-item" type="button">
+            <span class="menu-item-texto">
+              <span class="titulo">Cópia de segurança</span>
+              <span class="subtitulo">Baixe ou restaure seus dados</span>
+            </span>
+            <svg class="icone-seta-direita" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </nav>
+
+        <footer class="menu-rodape">
+          <span class="rodape-app">Zup App</span>
+          <span class="rodape-versao">Versão 1.0</span>
+          <button id="btn-abrir-dados-brutos" class="btn-link-discreto" type="button">Copiar dados brutos</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== OVERLAY 6A: CONFIGURAÇÃO DAS TAXAS ==================== -->
+    <section id="overlay-config-taxas" class="overlay-tela overlay-tela--topo oculto" role="dialog" aria-modal="true" aria-label="Taxas da maquininha">
+      <header class="overlay-cabecalho">
+        <div class="overlay-cabecalho-esq">
+          <button id="btn-voltar-taxas" class="btn-icone" type="button" aria-label="Voltar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <h1 class="overlay-titulo">Taxas da maquininha</h1>
+        </div>
+      </header>
+
+      <div class="overlay-conteudo">
+        <p class="campo-ajuda">As mudanças valem apenas para novos registros. Fechamentos e pedidos antigos não mudam.</p>
+
+        <div class="card-taxa-config">
+          <h2 class="card-taxa-titulo">Débito</h2>
+          <div class="segmentado" role="group" aria-label="Tipo de taxa do débito">
+            <button id="taxa-debito-tipo-fixo" class="segmentado-btn ativo" type="button">Valor fixo (R$)</button>
+            <button id="taxa-debito-tipo-pct" class="segmentado-btn" type="button">Porcentagem (%)</button>
+          </div>
+          <div id="taxa-debito-wrap-fixo" class="input-moeda-wrapper">
+            <span class="input-moeda-prefixo">R$</span>
+            <input id="input-taxa-debito-fixo" class="campo-controle input-moeda" type="text" inputmode="decimal" placeholder="1,00" />
+          </div>
+          <div id="taxa-debito-wrap-pct" class="input-sufixo-wrapper oculto">
+            <input id="input-taxa-debito-pct" class="campo-controle input-percentual" type="text" inputmode="decimal" placeholder="0,00" />
+            <span class="input-sufixo">%</span>
+          </div>
+        </div>
+
+        <div class="card-taxa-config">
+          <h2 class="card-taxa-titulo">Crédito</h2>
+          <div class="segmentado" role="group" aria-label="Tipo de taxa do crédito">
+            <button id="taxa-credito-tipo-fixo" class="segmentado-btn ativo" type="button">Valor fixo (R$)</button>
+            <button id="taxa-credito-tipo-pct" class="segmentado-btn" type="button">Porcentagem (%)</button>
+          </div>
+          <div id="taxa-credito-wrap-fixo" class="input-moeda-wrapper">
+            <span class="input-moeda-prefixo">R$</span>
+            <input id="input-taxa-credito-fixo" class="campo-controle input-moeda" type="text" inputmode="decimal" placeholder="1,00" />
+          </div>
+          <div id="taxa-credito-wrap-pct" class="input-sufixo-wrapper oculto">
+            <input id="input-taxa-credito-pct" class="campo-controle input-percentual" type="text" inputmode="decimal" placeholder="0,00" />
+            <span class="input-sufixo">%</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="overlay-rodape">
+        <button id="btn-salvar-taxas" class="btn-primario" type="button">Salvar taxas</button>
+      </footer>
+    </section>
+
+    <!-- ==================== OVERLAY 6B: CÓPIA DE SEGURANÇA ==================== -->
+    <section id="overlay-backup" class="overlay-tela overlay-tela--topo oculto" role="dialog" aria-modal="true" aria-label="Cópia de segurança">
+      <header class="overlay-cabecalho">
+        <div class="overlay-cabecalho-esq">
+          <button id="btn-voltar-backup" class="btn-icone" type="button" aria-label="Voltar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <h1 class="overlay-titulo">Cópia de segurança</h1>
+        </div>
+      </header>
+
+      <div class="overlay-conteudo">
+        <div class="card-backup">
+          <h2 class="card-backup-titulo">Baixar cópia dos dados</h2>
+          <p class="card-backup-texto">Gera um arquivo leve com seu histórico, registros em aberto e taxas. Guarde ou envie para você mesma no WhatsApp.</p>
+          <button id="btn-baixar-backup" class="btn-primario" type="button">Baixar cópia dos dados</button>
+        </div>
+
+        <div class="card-backup">
+          <h2 class="card-backup-titulo">Recuperar dados</h2>
+          <p class="card-backup-texto">Escolha uma cópia salva anteriormente para restaurar seus dados neste celular.</p>
+          <input id="input-arquivo-backup" class="oculto" type="file" accept=".json,application/json" />
+          <button id="btn-escolher-backup" class="btn-secundario" type="button">Recuperar dados</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: FINALIZAR DIA ==================== -->
+    <div id="modal-finalizar-dia" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-finalizar">
+      <div class="modal-card">
+        <div id="finalizar-estado-form">
+          <div class="modal-cabecalho">
+            <h2 id="titulo-modal-finalizar" class="modal-titulo">Finalizar dia</h2>
+            <button id="btn-fechar-modal-finalizar" class="btn-icone" type="button" aria-label="Fechar">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="campo-grupo" style="margin-top: 10px;">
+            <label class="campo-label" for="input-transporte">Transporte (ida e volta)</label>
+            <div class="input-moeda-wrapper">
+              <span class="input-moeda-prefixo">R$</span>
+              <input id="input-transporte" class="campo-controle input-moeda" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" />
+            </div>
+            <span class="campo-ajuda">Sem gasto? Informe R$ 0,00.</span>
+          </div>
+          <div style="margin-top: 16px;">
+            <button id="btn-confirmar-finalizar" class="btn-primario" type="button">Finalizar</button>
+          </div>
+        </div>
+
+        <div id="finalizar-estado-carregando" class="modal-estado-central oculto">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="modal-titulo">Finalizando...</p>
+        </div>
+
+        <div id="finalizar-estado-concluido" class="modal-estado-central oculto">
+          <span class="circulo-check circulo-check--grande" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+          <p class="modal-titulo">Dia finalizado</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: EXCLUIR REGISTRO ==================== -->
+    <div id="modal-excluir-registro" class="modal-backdrop oculto" role="alertdialog" aria-modal="true" aria-labelledby="titulo-modal-excluir">
+      <div class="modal-card">
+        <h2 id="titulo-modal-excluir" class="modal-titulo">Excluir registro?</h2>
+        <p class="modal-texto">O registro sai do relatório do dia.</p>
+        <div class="btn-dupla" style="margin-top: 6px;">
+          <button id="btn-cancelar-exclusao" class="btn-secundario" type="button">Cancelar</button>
+          <button id="btn-confirmar-exclusao" class="btn-primario" type="button">Excluir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMAR RESTAURAÇÃO ==================== -->
+    <div id="modal-confirmar-backup" class="modal-backdrop oculto" role="alertdialog" aria-modal="true" aria-labelledby="titulo-modal-backup">
+      <div class="modal-card">
+        <h2 id="titulo-modal-backup" class="modal-titulo">Restaurar cópia?</h2>
+        <p id="texto-modal-backup" class="modal-texto">Os dados atuais deste celular serão substituídos pelo arquivo selecionado.</p>
+        <div class="btn-dupla" style="margin-top: 6px;">
+          <button id="btn-cancelar-backup" class="btn-secundario" type="button">Cancelar</button>
+          <button id="btn-confirmar-backup" class="btn-primario" type="button">Restaurar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: GUIA DE INSTALAÇÃO ==================== -->
+    <div id="modal-instalar" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-instalar">
+      <div class="modal-card">
+        <h2 id="titulo-modal-instalar" class="modal-titulo">Adicionar à tela inicial</h2>
+        <p class="modal-texto">No Chrome do Android, toque nos 3 pontinhos no canto superior direito e escolha "Adicionar à tela inicial" ou "Instalar app".</p>
+        <button id="btn-fechar-instalar" class="btn-primario" type="button">Entendi</button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: DADOS BRUTOS / ERRO DE LEITURA ==================== -->
+    <div id="modal-dados-brutos" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-brutos">
+      <div class="modal-card">
+        <h2 id="titulo-modal-brutos" class="modal-titulo">Dados salvos</h2>
+        <p id="texto-modal-brutos" class="modal-texto">Seus dados estão preservados abaixo. Você pode copiar como segurança.</p>
+        <textarea id="textarea-dados-brutos" class="textarea-bruto" readonly></textarea>
+        <div class="btn-dupla">
+          <button id="btn-copiar-brutos" class="btn-primario" type="button">Copiar</button>
+          <button id="btn-fechar-brutos" class="btn-secundario" type="button">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast discreto -->
+    <div id="toast" class="toast oculto" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <script src="pdf.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
