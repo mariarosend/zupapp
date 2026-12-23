@@ -2,7 +2,7 @@
    ZUP — Service Worker (App Shell 100% Offline)
    ================================================== */
 
-const CACHE_NAME = "zup-v1.0.0";
+const CACHE_NAME = "zup-v1.0.1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
