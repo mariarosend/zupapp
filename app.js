@@ -618,6 +618,7 @@
     };
 
     preencherTelaEtapa1();
+    esconder(el.overlayResumo);
     mostrar(el.overlayEtapa1);
   }
 
@@ -1108,9 +1109,11 @@
 
     // Registro Etapa 1
     el.btnFecharEtapa1.addEventListener("click", () => {
+      const estavaEditando = estado.modoEdicao;
       esconder(el.overlayEtapa1);
       estado.rascunho = null;
       estado.modoEdicao = false;
+      if (estavaEditando && estado.pedidoEmDetalheId) mostrar(el.overlayResumo);
     });
 
     el.selectProduto.addEventListener("change", () => {
@@ -1162,10 +1165,12 @@
     // Registro Etapa 2
     el.btnVoltarEtapa1.addEventListener("click", () => esconder(el.overlayEtapa2));
     el.btnFecharEtapa2.addEventListener("click", () => {
+      const estavaEditando = estado.modoEdicao;
       esconder(el.overlayEtapa2);
       esconder(el.overlayEtapa1);
       estado.rascunho = null;
       estado.modoEdicao = false;
+      if (estavaEditando && estado.pedidoEmDetalheId) mostrar(el.overlayResumo);
     });
 
     document.querySelectorAll("[data-dona]").forEach((btn) => {
