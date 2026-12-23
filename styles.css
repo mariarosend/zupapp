@@ -1381,3 +1381,68 @@ button:disabled {
 
 #overlay-registro-etapa-1 { z-index: 46; }
 #overlay-registro-etapa-2 { z-index: 47; }
+
+/* Zona separada — Deletar histórico */
+.menu-zona-perigo {
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.menu-rodape {
+  margin-top: 12px;
+}
+
+.btn-deletar-historico {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #E6C7C7;
+  background-color: var(--color-white);
+  text-align: left;
+}
+
+.btn-deletar-historico:active {
+  background-color: #FDF3F3;
+}
+
+.btn-deletar-historico .titulo {
+  font-size: 16px;
+  font-weight: 800;
+  color: #B42318;
+}
+
+.btn-deletar-historico .subtitulo {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.btn-perigo {
+  background-color: #B42318;
+  color: var(--color-white);
+}
+
+.checkbox-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.checkbox-linha input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #B42318;
+  flex-shrink: 0;
+}

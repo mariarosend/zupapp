@@ -340,6 +340,12 @@
     divisorInstalar: $("divisor-instalar"),
     menuItemBackup: $("menu-item-backup"),
     btnAbrirDadosBrutos: $("btn-abrir-dados-brutos"),
+    menuItemDeletarHistorico: $("menu-item-deletar-historico"),
+    modalDeletarHistorico: $("modal-deletar-historico"),
+    textoModalDeletar: $("texto-modal-deletar"),
+    checkDeletarAberto: $("check-deletar-aberto"),
+    btnCancelarDeletar: $("btn-cancelar-deletar"),
+    btnConfirmarDeletar: $("btn-confirmar-deletar"),
 
     // Config Taxas
     overlayTaxas: $("overlay-config-taxas"),
@@ -493,6 +499,7 @@
     esconder(el.modalExcluir);
     esconder(el.modalConfirmarBackup);
     esconder(el.modalInstalar);
+    esconder(el.modalDeletarHistorico);
     estado.rascunho = null;
     estado.modoEdicao = false;
     estado.pedidoEmDetalheId = null;
@@ -1257,6 +1264,48 @@
     el.menuItemTaxas.addEventListener("click", abrirConfigTaxas);
     el.menuItemBackup.addEventListener("click", () => mostrar(el.overlayBackup));
     el.btnAbrirDadosBrutos.addEventListener("click", () => abrirModalDadosBrutos());
+
+    el.menuItemDeletarHistorico.addEventListener("click", () => {
+      el.checkDeletarAberto.checked = false;
+      const qtdDias = estado.historico.length;
+      const qtdAbertos = estado.diaAtual.pedidos.length;
+      if (qtdDias === 0 && qtdAbertos === 0) {
+        mostrarToast("Não há registros para deletar");
+        return;
+      }
+      const labelCheck = el.checkDeletarAberto.closest("label");
+      if (qtdAbertos > 0) mostrar(labelCheck);
+      else esconder(labelCheck);
+
+      el.textoModalDeletar.textContent = qtdDias === 0
+        ? "O histórico já está vazio. Marque abaixo se quiser apagar os registros em aberto de hoje."
+        : "Todos os " + qtdDias + (qtdDias === 1 ? " dia fechado será removido" : " dias fechados serão removidos") + " e o Saldo geral voltará para R$ 0,00. Isso não pode ser desfeito.";
+      mostrar(el.modalDeletarHistorico);
+    });
+
+    el.btnCancelarDeletar.addEventListener("click", () => {
+      esconder(el.modalDeletarHistorico);
+    });
+
+    el.btnConfirmarDeletar.addEventListener("click", () => {
+      const apagarAberto = el.checkDeletarAberto.checked;
+      if (estado.historico.length === 0 && !apagarAberto) {
+        mostrarToast("Marque a opção para apagar os registros em aberto");
+        return;
+      }
+      estado.historico = [];
+      salvarComBackup(STORAGE_KEYS.HISTORICO, STORAGE_KEYS.HISTORICO_BACKUP, estado.historico, validarHistorico);
+
+      if (apagarAberto) {
+        estado.diaAtual = criarDiaVazio(obterDataISO());
+        salvarComBackup(STORAGE_KEYS.DIA_ATUAL, STORAGE_KEYS.DIA_ATUAL_BACKUP, estado.diaAtual, validarDia);
+      }
+
+      esconder(el.modalDeletarHistorico);
+      esconder(el.overlayMenu);
+      renderizarHome();
+      mostrarToast(apagarAberto ? "Tudo apagado" : "Histórico apagado");
+    });
 
     el.menuItemInstalar.addEventListener("click", async () => {
       if (estado.deferredInstallPrompt) {

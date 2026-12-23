@@ -485,6 +485,13 @@
           </button>
         </nav>
 
+        <div class="menu-zona-perigo">
+          <button id="menu-item-deletar-historico" class="btn-deletar-historico" type="button">
+            <span class="titulo">Deletar histórico</span>
+            <span class="subtitulo">Apaga fechamentos e zera o saldo geral</span>
+          </button>
+        </div>
+
         <footer class="menu-rodape">
           <span class="rodape-app">Zup App</span>
           <span class="rodape-versao">Versão 1.0</span>
@@ -662,6 +669,22 @@
         <div class="btn-dupla">
           <button id="btn-copiar-brutos" class="btn-primario" type="button">Copiar</button>
           <button id="btn-fechar-brutos" class="btn-secundario" type="button">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: DELETAR HISTÓRICO ==================== -->
+    <div id="modal-deletar-historico" class="modal-backdrop oculto" role="alertdialog" aria-modal="true" aria-labelledby="titulo-modal-deletar">
+      <div class="modal-card">
+        <h2 id="titulo-modal-deletar" class="modal-titulo">Deletar histórico?</h2>
+        <p id="texto-modal-deletar" class="modal-texto">Todos os fechamentos salvos serão removidos e o Saldo geral voltará para R$ 0,00. Isso não pode ser desfeito.</p>
+        <label class="checkbox-linha" for="check-deletar-aberto">
+          <input id="check-deletar-aberto" type="checkbox" />
+          <span>Apagar também os registros em aberto de hoje</span>
+        </label>
+        <div class="btn-dupla" style="margin-top: 6px;">
+          <button id="btn-cancelar-deletar" class="btn-secundario" type="button">Cancelar</button>
+          <button id="btn-confirmar-deletar" class="btn-primario btn-perigo" type="button">Deletar</button>
         </div>
       </div>
     </div>
