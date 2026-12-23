@@ -1378,3 +1378,6 @@ button:disabled {
     border-color: #000000 !important;
   }
 }
+
+#overlay-registro-etapa-1 { z-index: 46; }
+#overlay-registro-etapa-2 { z-index: 47; }
